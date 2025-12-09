@@ -1,10 +1,8 @@
 import React, { useState, useEffect, useRef, Suspense } from 'react';
 import { Canvas } from '@react-three/fiber';
-import { OrbitControls, Sparkles, Environment, ContactShadows } from '@react-three/drei';
-// Importamos iconos extra: Settings (engrane) y Clock (reloj)
-import { Flame, Box as BoxIcon, Eye, Zap, Activity, Scale, Settings, Clock, BarChart3, ShieldCheck, Cpu, Wifi, Gauge } from 'lucide-react';
+import { OrbitControls, Sparkles, Environment } from '@react-three/drei';
+import { Flame, Box as BoxIcon, Eye, Zap, Activity, Scale, Settings, BarChart3, ShieldCheck, Cpu, Wifi, Gauge } from 'lucide-react';
 
-// --- IMPORTAMOS TUS MODELOS ---
 import { Model as BrazoRobot } from './Robot_arm_caja';       
 import { Model as RobotSoldador } from './Robotic_arm';    
 import { Jetta } from './jetta';                           
@@ -15,26 +13,23 @@ const SCALE_ROBOT_AMARILLO = 0.03;
 const SCALE_ROBOT_ROJO = 35; 
 const PUNTO_DE_SOLDADURA = [1.5, 0.5, 0.5]; 
 
-// --- ESTILOS (Fondo Oscuro Pro) ---
+// --- ESTILOS ---
 const styles = {
-  // Fondo casi negro (#050505) para resaltar la UI
   contenedor: { width: '100vw', height: '100vh', background: '#050505', overflow: 'hidden', position: 'relative' },
   uiOverlay: { position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', pointerEvents: 'none', zIndex: 10, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', padding: '30px' },
   botonera: { pointerEvents: 'auto', display: 'flex', flexDirection: 'column', gap: '15px' },
   boton: (color, activo) => ({
     display: 'flex', alignItems: 'center', gap: '15px', padding: '15px 25px', width: '260px',
     border: 'none', borderRadius: '12px', 
-    // Gradiente más oscuro cuando activo para elegancia
     background: activo ? `linear-gradient(90deg, ${color} 0%, rgba(10,10,10,0.9) 100%)` : 'rgba(20,20,25,0.6)', 
     borderLeft: `5px solid ${color}`,
     color: 'white', fontWeight: 'bold', fontSize: '14px', fontFamily: 'Segoe UI, sans-serif', 
     cursor: 'pointer',
     transform: activo ? 'scale(1.05) translateX(10px)' : 'scale(1)', 
     transition: 'all 0.3s ease',
-    boxShadow: activo ? `0 0 20px ${color}40` : '0 4px 10px rgba(0,0,0,0.5)', // Sombra más oscura
+    boxShadow: activo ? `0 0 20px ${color}40` : '0 4px 10px rgba(0,0,0,0.5)', 
     backdropFilter: 'blur(8px)'
   }),
-  // Estilo especial para el botón de configuración
   botonConfig: (activo) => ({
     pointerEvents: 'auto', display: 'flex', alignItems: 'center', gap: '10px', padding: '8px 15px',
     background: activo ? 'rgba(255, 165, 0, 0.1)' : 'rgba(30,30,30,0.6)', 
@@ -46,17 +41,16 @@ const styles = {
     transition: 'all 0.3s ease'
   }),
   panelEstado: {
-    // Fondo oscuro translúcido
     pointerEvents: 'auto', background: 'rgba(10, 12, 16, 0.9)', backdropFilter: 'blur(15px)',
     border: '1px solid rgba(255,255,255,0.08)', borderRadius: '15px', padding: '25px', width: '350px',
-    boxShadow: '0 20px 50px rgba(0,0,0,0.8)', // Sombra profunda
+    boxShadow: '0 20px 50px rgba(0,0,0,0.8)', 
   },
   tituloPanel: {
     borderBottom: '1px solid rgba(255,255,255,0.08)', paddingBottom: '10px', marginBottom: '15px',
     color: 'white', fontWeight: 'bold', display: 'flex', alignItems: 'center', justifyContent: 'space-between', letterSpacing: '1px'
   },
   datoRow: { display: 'flex', justifyContent: 'space-between', marginBottom: '12px', fontSize: '13px', borderBottom: '1px dashed rgba(255,255,255,0.05)', paddingBottom: '8px' },
-  label: { color: '#64748b', display: 'flex', alignItems: 'center', gap: '8px' }, // Texto gris azulado
+  label: { color: '#64748b', display: 'flex', alignItems: 'center', gap: '8px' }, 
   valor: (color) => ({ color: color, fontWeight: 'bold', fontFamily: 'monospace', fontSize: '14px' }),
   statusBadge: { fontSize: '10px', background: '#22c55e', color: 'black', padding: '2px 6px', borderRadius: '4px', fontWeight: 'bold' }
 };
@@ -71,8 +65,6 @@ const Boton = ({ label, color, icon: Icon, onClick, activo }) => (
 export default function App() {
   const [accion, setAccion] = useState('SUPERVISION'); 
   const [pesoSeleccionado, setPesoSeleccionado] = useState(10); 
-  
-  // Estado para controlar la "pausa de calibración"
   const [configurando, setConfigurando] = useState(false);
 
   const [estadoRobot, setEstadoRobot] = useState({
@@ -90,12 +82,9 @@ export default function App() {
   const carRef = useRef();         
   const doorRef = useRef(); 
 
-  // --- FUNCIÓN MODIFICADA: PAUSA REALISTA ---
   const togglePeso = () => {
     if (configurando) return; 
-
     setConfigurando(true); 
-    
     setTimeout(() => {
       setPesoSeleccionado(prev => prev === 10 ? 15 : 10);
       setConfigurando(false); 
@@ -109,7 +98,6 @@ export default function App() {
     }
   };
 
-  // Función auxiliar para calcular datos físicos
   const actualizarDatosRobot = (act, peso) => {
       switch (act) {
       case 'SOLDAR':
@@ -134,14 +122,12 @@ export default function App() {
     }
   }
 
-  // Efecto para actualizar datos cuando termina la calibración
   useEffect(() => {
     if (accion === 'ENSAMBLAR' && !configurando) {
       actualizarDatosRobot('ENSAMBLAR', pesoSeleccionado); 
     }
   }, [pesoSeleccionado, configurando]);
 
-  // Simulación de datos vivos
   useEffect(() => {
     const interval = setInterval(() => {
       if (accion !== 'SUPERVISION') {
@@ -171,7 +157,6 @@ export default function App() {
           <Boton label="SOLDAR CHASIS" color="#ef4444" icon={Flame} onClick={() => activarAccion('SOLDAR')} activo={accion === 'SOLDAR'} />
           <Boton label={`CARGAR CAJA (${pesoSeleccionado} KG)`} color="#3b82f6" icon={BoxIcon} onClick={() => activarAccion('ENSAMBLAR')} activo={accion === 'ENSAMBLAR'} />
           
-          {/* Botón Configurar (Solo visible en ENSAMBLAR) */}
           {accion === 'ENSAMBLAR' && (
             <button 
                 style={styles.botonConfig(configurando)} 
@@ -232,14 +217,8 @@ export default function App() {
       <Canvas shadows camera={{ position: [6, 5, 9], fov: 45 }}> 
         <Suspense fallback={<Loader />}>
           
-          {/* --- FONDO PROFUNDO PRO --- */}
-          {/* Color de fondo del canvas para que no se vea nada "cortado" */}
           <color attach="background" args={['#101010']} />
-          
-          {/* Niebla para darle profundidad infinita (como un estudio) */}
           <fog attach="fog" args={['#101010', 10, 35]} />
-
-          {/* Entorno para reflejos, pero esta vez sin 'background' para usar nuestro color sólido y niebla */}
           <Environment preset="warehouse" />
 
           <ambientLight intensity={0.4} />
@@ -251,7 +230,6 @@ export default function App() {
 
           <OrbitControls enableZoom={true} enablePan={true} enableRotate={true} autoRotate={accion === 'SUPERVISION'} autoRotateSpeed={0.5} />
 
-          {/* --- ROBOTS --- */}
           {(accion === 'SOLDAR' || accion === 'SUPERVISION') && (
             <RobotSoldador scale={SCALE_ROBOT_ROJO} position={accion === 'SUPERVISION' ? [7, -1, 1] : [-2, -1, 1]} rotation={[0, -2, 0]} accion={accion === 'SUPERVISION' ? 'POSICION_INICIAL' : accion} />
           )}
@@ -266,19 +244,16 @@ export default function App() {
             />
           )}
 
-          {/* --- COCHE --- */}
           {accion !== 'ENSAMBLAR' && (
             <Jetta ref={carRef} scale={1.8} position={[1.5, -1, 0.5]} rotation={rotacionCoche} doorRef={doorRef} />
           )}
 
-          {/* EFECTOS */}
           {accion === 'SOLDAR' && (
             <group position={PUNTO_DE_SOLDADURA}> 
               <Sparkles count={80} scale={4} size={6} speed={2} opacity={1} color="#ffaa00" noise={0.5} />
               <Sparkles count={20} scale={2} size={10} speed={0.4} opacity={0.5} color="white" />
             </group>
           )}
-
 
         </Suspense>
       </Canvas>

@@ -1,4 +1,4 @@
-/* src/index.css */
+
 html,
 body,
 #root {
@@ -7,6 +7,6 @@ body,
   margin: 0;
   padding: 0;
   overflow: hidden;
-  /* Un fondo oscuro similar al de tu proyecto */
+
   background-color: #1a1a1a; 
 }

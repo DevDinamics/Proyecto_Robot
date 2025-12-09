@@ -5,7 +5,7 @@ export function Loader() {
   const { progress } = useProgress();
   const [loadingText, setLoadingText] = useState('INICIALIZANDO MÓDULOS');
 
-  // Efecto para cambiar el texto técnico mientras carga
+
   useEffect(() => {
     const textos = [
       'CARGANDO GEOMETRÍA...',
@@ -21,34 +21,34 @@ export function Loader() {
     const interval = setInterval(() => {
       setLoadingText(textos[i % textos.length]);
       i++;
-    }, 2500); // Texto cambia cada 2.5 segundos (más lento)
+    }, 2500); 
     return () => clearInterval(interval);
   }, []);
 
   return (
     <Html center>
-      {/* Contenedor Principal con efecto Glassmorphism y Borde Neón */}
+    
       <div style={{
         width: '400px',
         padding: '30px',
         background: 'rgba(10, 15, 30, 0.85)',
         backdropFilter: 'blur(12px)',
-        borderRadius: '4px', // Bordes más rectos para look industrial
-        border: '1px solid rgba(6, 182, 212, 0.3)', // Borde cyan sutil
+        borderRadius: '4px', 
+        border: '1px solid rgba(6, 182, 212, 0.3)', 
         boxShadow: '0 0 30px rgba(6, 182, 212, 0.15), inset 0 0 20px rgba(0,0,0,0.5)',
-        fontFamily: "'Courier New', Courier, monospace", // Fuente técnica
-        color: '#06b6d4', // Color Cyan principal
+        fontFamily: "'Courier New', Courier, monospace", 
+        color: '#06b6d4', 
         position: 'relative',
         overflow: 'hidden'
       }}>
         
-        {/* Decoraciones de Esquina (Estilo HUD) */}
+
         <div style={{position:'absolute', top:0, left:0, width:15, height:15, borderTop:'2px solid #06b6d4', borderLeft:'2px solid #06b6d4'}}/>
         <div style={{position:'absolute', top:0, right:0, width:15, height:15, borderTop:'2px solid #06b6d4', borderRight:'2px solid #06b6d4'}}/>
         <div style={{position:'absolute', bottom:0, left:0, width:15, height:15, borderBottom:'2px solid #06b6d4', borderLeft:'2px solid #06b6d4'}}/>
         <div style={{position:'absolute', bottom:0, right:0, width:15, height:15, borderBottom:'2px solid #06b6d4', borderRight:'2px solid #06b6d4'}}/>
 
-        {/* Título del Sistema */}
+
         <div style={{
           display: 'flex', 
           justifyContent: 'space-between', 
@@ -64,7 +64,7 @@ export function Loader() {
           </span>
         </div>
 
-        {/* Barra de Progreso Exterior (Marco) */}
+
         <div style={{
           width: '100%',
           height: '6px',
@@ -74,16 +74,15 @@ export function Loader() {
           marginBottom: '15px',
           overflow: 'hidden'
         }}>
-          {/* Barra de Progreso Interior (Relleno) */}
+
           <div style={{
             width: `${progress}%`,
             height: '100%',
             background: '#06b6d4',
-            boxShadow: '0 0 15px #06b6d4', // Resplandor neón
-            transition: 'width 0.5s ease-out', // Transición más suave
+            boxShadow: '0 0 15px #06b6d4', 
+            transition: 'width 0.5s ease-out', 
             position: 'relative'
           }}>
-            {/* Efecto de brillo que recorre la barra */}
             <div style={{
               content: '""',
               position: 'absolute',
@@ -93,12 +92,11 @@ export function Loader() {
               right: 0,
               background: 'linear-gradient(90deg, transparent, rgba(255,255,255,0.8), transparent)',
               transform: 'translateX(-100%)',
-              animation: 'shimmer 3s infinite' // Animación más lenta (3s)
+              animation: 'shimmer 3s infinite' 
             }} />
           </div>
         </div>
 
-        {/* Datos Técnicos Abajo */}
         <div style={{
           display: 'flex',
           justifyContent: 'space-between',
@@ -111,7 +109,6 @@ export function Loader() {
           <span>{Math.floor(progress)}%</span>
         </div>
 
-        {/* Estilos de animación inyectados */}
         <style>
           {`
             @keyframes shimmer {
